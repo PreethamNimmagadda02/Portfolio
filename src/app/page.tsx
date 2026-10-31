@@ -64,9 +64,11 @@ const Achievements = dynamic(() => import("@/components/Achievements"), {
 
    Re-measure after any change to the quote text: the sub-1024 plateaus are a
    function of how the longest quote wraps, not of the layout alone. */
+/* Testimonials hidden
 const Testimonials = dynamic(() => import("@/components/Testimonials"), {
   loading: () => <SectionSkeleton className="min-h-[1048px] w-full min-[24rem]:min-h-[955px] min-[30rem]:min-h-[884px] min-[60rem]:min-h-[934px] min-[64rem]:min-h-[1053px]" />,
 });
+*/
 
 export default function Home() {
   const prefersReducedMotion = useReducedMotion();
@@ -114,9 +116,11 @@ export default function Home() {
           <Achievements />
         </div>
 
+        {/* Testimonials section hidden
         <div className="cv-auto [--cv-h:1048px] min-[24rem]:[--cv-h:955px] min-[30rem]:[--cv-h:884px] min-[60rem]:[--cv-h:934px] min-[64rem]:[--cv-h:1053px]">
           <Testimonials />
         </div>
+        */}
 
         <Contact />
       </div>

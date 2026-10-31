@@ -28,8 +28,9 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "skills-sphere", no: "04", label: "Skills", note: "The working toolset" },
   { id: "github-stats", no: "05", label: "Activity", note: "Live from GitHub" },
   { id: "achievements", no: "06", label: "Achievements", note: "The competitive record" },
-  { id: "testimonials", no: "07", label: "Testimonials", note: "In their words" },
-  { id: "contact", no: "08", label: "Contact", note: "Start a conversation" },
+  // Testimonials hidden
+  // { id: "testimonials", no: "07", label: "Testimonials", note: "In their words" },
+  { id: "contact", no: "07", label: "Contact", note: "Start a conversation" },
 ];
 
 const BY_ID = new Map(CHAPTERS.map((c) => [c.id, c]));
