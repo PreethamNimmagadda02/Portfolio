@@ -23,7 +23,7 @@ export interface Chapter {
 export const CHAPTERS: readonly Chapter[] = [
   { id: "home", no: "00", label: "Home", note: "The cover" },
   { id: "about", no: "01", label: "About", note: "The thesis and the method" },
-  { id: "experience", no: "02", label: "Experience", note: "Six roles since 2024" },
+  { id: "experience", no: "02", label: "Experience", note: "Seven roles since 2024" },
   { id: "projects", no: "03", label: "Projects", note: "Selected work" },
   { id: "skills-sphere", no: "04", label: "Skills", note: "The working toolset" },
   { id: "github-stats", no: "05", label: "Activity", note: "Live from GitHub" },

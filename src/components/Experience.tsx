@@ -29,6 +29,18 @@ interface ExperienceEntry {
 
 const entries: ExperienceEntry[] = [
   {
+    id: 6,
+    group: "Industry",
+    role: "Lead AI Platform Engineer",
+    company: "SEVA COMPASS",
+    period: "Aug 2026 to Present",
+    description:
+      "Lead the platform and AI behind SEVA, a care coordination service that gives a family one shared picture of an elderly parent's day. Built it from the first commit to a live beta in nine languages. Its daily briefings follow one rule: code computes every figure, the model only writes the prose, and guardrails reject any draft that strays into medical advice.",
+    type: "work",
+    skills: ["AI Platform Architecture", "LLM Guardrails", "HIPAA-Aligned Design", "Care Coordination"],
+    highlight: "Guardrailed AI for elder care",
+  },
+  {
     id: 0,
     group: "Industry",
     role: "Machine Learning Intern",
@@ -172,8 +184,8 @@ function YearDossier({ entry, index, reduced }: { entry: ExperienceEntry; index:
           </AnimatePresence>
         </div>
 
-        {/* Where the reader is in the record: six ticks, the roles read so
-            far held in ivory and the current one in gold. */}
+        {/* Where the reader is in the record: a tick per role, the roles read
+            so far held in ivory and the current one in gold. */}
         <div className="mt-12 flex max-w-[220px] items-center gap-4">
           <span className="ledger caption text-aurum-300">
             {pad2(index + 1)}
@@ -217,8 +229,8 @@ function Entry({
   return (
     <motion.article
       data-entry={index}
-      /* Its own rule, so six roles read as six entries in a ledger rather
-         than six paragraphs separated by air. */
+      /* Its own rule, so the roles read as entries in a ledger rather than
+         paragraphs separated by air. */
       className="group border-t border-hairline pt-7 transition-colors duration-300 ease-heavy hover:border-hairline-strong"
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
       whileInView={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
@@ -311,7 +323,7 @@ export default function Experience() {
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // One observer for all six entries. An entry is a candidate once half of it
+  // One observer for every entry. An entry is a candidate once half of it
   // is visible; the topmost candidate (entries render in array order) is the
   // chapter the reader is in. When no entry qualifies (a tall gap, or between
   // groups) the last chapter holds.
@@ -343,7 +355,7 @@ export default function Experience() {
               id="experience-heading"
               chapter="experience"
               eyebrow="TWO TRACKS, INDUSTRY AND CAMPUS"
-              title="Six roles since 2024."
+              title="Seven roles since 2024."
             />
           </div>
         </div>

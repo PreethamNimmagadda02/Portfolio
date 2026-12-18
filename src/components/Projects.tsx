@@ -3,14 +3,14 @@
 /**
  * Projects: the selected-work dossier.
  *
- * Six rows, one open at a time. Each header is a button (aria-expanded,
+ * Seven rows, one open at a time. Each header is a button (aria-expanded,
  * aria-controls) and each panel a region whose height is animated by the
  * foundation's .grid-accordion class (grid-template-rows 0fr to 1fr), so no
  * height is ever measured. Inside an open panel the copy fades in and the
  * live product's screenshot wipes in from the left behind a hairline frame.
  *
  * Screenshots rest in the same warm photogravure grade as the portrait, so
- * three products built in three palettes sit in this one, and lift to full
+ * four products built in four palettes sit in this one, and lift to full
  * colour under the hand. On a desktop, a closed row with a screenshot sends a
  * small graded plate after the cursor, the way a print is slid across a
  * table for a closer look.
@@ -29,11 +29,18 @@ import { SectionHeading, TextButton } from "@/components/ui";
 import { PlateGlass } from "@/components/ui/Plate";
 import { cn, pad2 } from "@/lib/utils";
 /* Public paths to the committed screenshots, keyed by project slug. The map
-   may be partial: rows without a key render no image column. */
+   may be partial: rows without a key render no image column.
+
+   Each is 1600 by 1000. The plate holds its print 6% oversize and drifts it
+   behind the bezels, so about 3% of every edge is never seen. A web page has
+   margins to lose; an app whose chrome runs to the edge does not, which is
+   why the CtrlAsk window is set on a mat (120px at the sides, 100px above
+   and below). */
 const shots: Record<string, string> = {
   "college-central": "/projects/college-central.webp",
   festflow: "/projects/festflow.webp",
   careerops: "/projects/careerops.webp",
+  ctrlask: "/projects/ctrlask.webp",
 };
 
 interface ProjectData {
@@ -75,6 +82,18 @@ const projects: ProjectData[] = [
     tags: ["Agentic AI", "AI Agents", "React", "Firebase", "Gemini API"],
     links: { demo: "https://festflow-805bb.web.app/", repo: "https://github.com/PreethamNimmagadda02/FestFlow" },
     status: "Live",
+  },
+  {
+    slug: "ctrlask",
+    title: "CtrlAsk",
+    description:
+      "Question answering over long PDFs where every answer cites its page and block, outlined on the page itself. A Claude router sends each question to hybrid vector search or a PageIndex-style tree agent over Docling-parsed documents. Benchmarked on 599 questions across 14,710 pages: 97.3% correct, at under half a cent a question.",
+    tags: ["Agentic RAG", "Docling", "PageIndex", "Claude API", "pgvector", "FastAPI", "Python"],
+    links: {
+      demo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
+      repo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
+    },
+    status: "Complete",
   },
   {
     slug: "ai-trading-system",
@@ -200,7 +219,7 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
             aria-hidden
             className="pointer-events-none absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-aurum-300/60 transition-transform duration-700 ease-heavy group-hover:scale-x-100 group-focus-visible:scale-x-100"
           />
-          {/* Hanging index. Six rows in a dossier should be numbered. */}
+          {/* Hanging index. The rows of a dossier should be numbered. */}
           <span
             aria-hidden
             className="ledger hidden lg:block lg:col-span-1 caption text-ivory-300 transition-colors duration-300 ease-heavy group-hover:text-aurum-300"
@@ -435,7 +454,7 @@ function HoverPreview({ slug, enabled, preload }: { slug: string | null; enabled
   /* The plate sits in the viewport's corner, so the browser treats its prints
      as visible and lazy loading never defers them. They are mounted once the
      list scrolls into view (or on a first hover, whichever comes first), so
-     about 430 KB of screenshots never compete with the cover. */
+     about 490 KB of screenshots never compete with the cover. */
   const [primed, setPrimed] = useState(false);
   if ((slug || preload) && !primed) setPrimed(true);
 
@@ -497,7 +516,7 @@ export default function Projects() {
               chapter="projects"
               eyebrow="SOURCE LINKED FOR EVERY BUILD"
               title="Selected work."
-              subtext="Six builds, three of them live."
+              subtext="Seven builds, three of them live."
             />
           </div>
 

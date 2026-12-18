@@ -20,7 +20,7 @@ import { cn, round3 } from "@/lib/utils";
  * person in one paragraph and the record as a ledger of six figures.
  *
  * Every figure is already on the page elsewhere and is restated, never new:
- * the three industry roles (Experience), six builds with three live
+ * the four industry roles (Experience), seven builds with three live
  * (Projects), the HackerRank percentile and problem count (Achievements), the
  * residents led (Experience) and the toolset (Skills, counted from its data).
  */
@@ -52,8 +52,8 @@ interface Entry {
 }
 
 const RECORD: Entry[] = [
-  { figure: "03", label: "Industry roles", source: "Matters.AI, Introspect Labs, METAVERTEX" },
-  { figure: "06", label: "Builds shipped", source: "Three of them live" },
+  { figure: "04", label: "Industry roles", source: "SEVA, Matters.AI, Introspect Labs, METAVERTEX" },
+  { figure: "07", label: "Builds shipped", source: "Three of them live" },
   { figure: "0.07%", label: "HackerRank, top", source: "Of 26M+ developers" },
   { figure: "1,000+", label: "Problems solved", source: "Across five judges" },
   { figure: "1,800+", label: "Residents led", source: "Hostel Prefect, IIT (ISM)" },
