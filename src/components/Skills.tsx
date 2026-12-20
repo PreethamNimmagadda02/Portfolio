@@ -666,10 +666,14 @@ export default function Skills() {
                     exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
                     transition={reduced ? { duration: 0.15 } : { duration: 0.45, ease: EASE_HEAVY }}
                   >
+                    {/* A hanging indent: on a narrow phone a long name such as
+                        "Sentence Transformers" runs to a second line, and the
+                        indent keeps that line reading as the same tool rather
+                        than a new one. Single-line names do not move. */}
                     {group.skills.map((name) => (
                       <li
                         key={name}
-                        className="break-inside-avoid font-sans text-[16px] leading-loose text-ivory-200 transition-colors duration-300 ease-heavy hover:text-ivory-100"
+                        className="break-inside-avoid pl-4 -indent-4 font-sans text-[16px] leading-loose text-ivory-200 transition-colors duration-300 ease-heavy hover:text-ivory-100"
                       >
                         {name}
                       </li>

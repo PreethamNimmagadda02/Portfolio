@@ -89,6 +89,18 @@ export const skillsData: SkillItem[] = [
   { name: "Cloud Monitoring", category: "Cloud" },
   { name: "Vitest", category: "Tools" },
   { name: "Pino", category: "Tools" },
+  { name: "Claude API", category: "AI" },
+  { name: "Docling", category: "AI" },
+  { name: "PageIndex", category: "AI" },
+  { name: "Sentence Transformers", category: "AI" },
+  { name: "LLM Evals", category: "AI" },
+  { name: "pgvector", category: "DB" },
+  { name: "pytest", category: "Tools" },
+  { name: "Gemini API", category: "AI" },
+  { name: "Electron", category: "Web" },
+  { name: "Slack API", category: "Tools" },
+  { name: "Gitleaks", category: "DevOps" },
+  { name: "axe-core", category: "Tools" },
 ];
 
 // Distinguishable tones inside the gold and ivory family only. The page has
