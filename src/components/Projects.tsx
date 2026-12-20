@@ -7,10 +7,13 @@
  * aria-controls) and each panel a region whose height is animated by the
  * foundation's .grid-accordion class (grid-template-rows 0fr to 1fr), so no
  * height is ever measured. Inside an open panel the copy fades in and the
- * live product's screenshot wipes in from the left behind a hairline frame.
+ * product's screenshot wipes in from the left behind a hairline frame. A
+ * build with a benchmark sets its figures as a small ledger under the
+ * description. The one with the strongest measured
+ * result leads the list and opens first.
  *
  * Screenshots rest in the same warm photogravure grade as the portrait, so
- * four products built in four palettes sit in this one, and lift to full
+ * products built in their own palettes sit in this one, and lift to full
  * colour under the hand. On a desktop, a closed row with a screenshot sends a
  * small graded plate after the cursor, the way a print is slid across a
  * table for a closer look.
@@ -25,23 +28,43 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSheen } from "@/hooks/use-sheen";
 import { useFollowPointer } from "@/hooks/use-follow-pointer";
 import { useMediaQuery } from "@/lib/viewport-store";
-import { SectionHeading, TextButton } from "@/components/ui";
+import { LedgerNumber, SectionHeading, TextButton } from "@/components/ui";
 import { PlateGlass } from "@/components/ui/Plate";
 import { cn, pad2 } from "@/lib/utils";
 /* Public paths to the committed screenshots, keyed by project slug. The map
    may be partial: rows without a key render no image column.
 
-   Each is 1600 by 1000. The plate holds its print 6% oversize and drifts it
-   behind the bezels, so about 3% of every edge is never seen. A web page has
-   margins to lose; an app whose chrome runs to the edge does not, which is
-   why the CtrlAsk window is set on a mat (120px at the sides, 100px above
-   and below). */
+   Each fills its plate edge to edge, so each is exactly 1600 by 1000 (16:10,
+   the plate's shape) and the plate shows it whole: a screenshot plate is
+   flush, with no oversize and no drift to crop an edge at rest (only the
+   hover zoom trims the edges, while the hand is on it).
+   Capture at a 16:10 viewport and scale down rather than cropping a capture
+   of another shape. CtrlAsk is a 1360 by 850 capture; FestFlow a 1800 by
+   1088 one cut at 1732 wide, where the page's own dark band begins; CareerOps
+   is cropped from a window capture, clear of the window's edge. The trading
+   crew is its Flask front end with a finished report, cropped to 16:10 from a
+   1280 wide capture; Agentic VS Code is the packaged build itself at 1440 by
+   900, in a clean profile with Cline open and a task drafted but not sent.
+   The data bot is a real reply (Claude's SQL, the guard, Postgres, the bot's
+   own Block Kit message) drawn in a chat frame at 1280 by 800, since the demo
+   has no workspace to post in. */
 const shots: Record<string, string> = {
   "college-central": "/projects/college-central.webp",
   festflow: "/projects/festflow.webp",
   careerops: "/projects/careerops.webp",
   ctrlask: "/projects/ctrlask.webp",
+  "ai-trading-system": "/projects/ai-trading-system.webp",
+  "agentic-vs-code": "/projects/agentic-vs-code.webp",
+  "slack-ai-data-bot": "/projects/slack-ai-data-bot.webp",
 };
+
+/** One measured result, set as a ledger figure under the description. */
+interface ProjectResult {
+  /** The figure exactly as it reads: "97.3%", "14,710". */
+  figure: string;
+  /** What it counts, in one word. */
+  unit: string;
+}
 
 interface ProjectData {
   slug: string;
@@ -50,9 +73,28 @@ interface ProjectData {
   tags: string[];
   links: { demo: string; repo: string };
   status: "Live" | "Complete";
+  /** Measured results already on record. Only a build with a benchmark carries them. */
+  results?: ProjectResult[];
 }
 
 const projects: ProjectData[] = [
+  {
+    slug: "ctrlask",
+    title: "CtrlAsk",
+    description:
+      "Question answering over long PDFs where every answer cites its page and block, outlined on the page itself. A Claude router sends each question to hybrid vector search or a PageIndex-style tree agent over Docling-parsed documents. Each answer costs under half a cent.",
+    tags: ["Agentic RAG", "Docling", "PageIndex", "Claude API", "pgvector", "FastAPI", "Python"],
+    links: {
+      demo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
+      repo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
+    },
+    status: "Complete",
+    results: [
+      { figure: "97.3%", unit: "Correct" },
+      { figure: "599", unit: "Questions" },
+      { figure: "14,710", unit: "Pages" },
+    ],
+  },
   {
     slug: "college-central",
     title: "College Central",
@@ -84,23 +126,11 @@ const projects: ProjectData[] = [
     status: "Live",
   },
   {
-    slug: "ctrlask",
-    title: "CtrlAsk",
-    description:
-      "Question answering over long PDFs where every answer cites its page and block, outlined on the page itself. A Claude router sends each question to hybrid vector search or a PageIndex-style tree agent over Docling-parsed documents. Benchmarked on 599 questions across 14,710 pages: 97.3% correct, at under half a cent a question.",
-    tags: ["Agentic RAG", "Docling", "PageIndex", "Claude API", "pgvector", "FastAPI", "Python"],
-    links: {
-      demo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
-      repo: "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG",
-    },
-    status: "Complete",
-  },
-  {
     slug: "ai-trading-system",
     title: "AI Trading System",
     description:
       "A swarm of AI agents that reads market signals and executes trading strategies autonomously, in real time.",
-    tags: ["Python", "CrewAI", "GPT API", "Financial Tech"],
+    tags: ["Python", "CrewAI", "Claude API", "Financial Tech"],
     links: {
       demo: "https://github.com/PreethamNimmagadda02/Automated-Financial-Trading-Strategy-System",
       repo: "https://github.com/PreethamNimmagadda02/Automated-Financial-Trading-Strategy-System",
@@ -124,7 +154,7 @@ const projects: ProjectData[] = [
     title: "Slack AI Data Bot",
     description:
       "A Slack assistant that turns plain English into PostgreSQL insights, with auto-generated charts, one-click CSV exports and smart query caching built in.",
-    tags: ["Node.js", "LangChain", "OpenAI", "PostgreSQL", "Slack API", "NLP"],
+    tags: ["Node.js", "Claude API", "PostgreSQL", "Slack API", "NLP"],
     links: {
       demo: "https://github.com/PreethamNimmagadda02/Slack-AI-Data-Bot",
       repo: "https://github.com/PreethamNimmagadda02/Slack-AI-Data-Bot",
@@ -133,7 +163,8 @@ const projects: ProjectData[] = [
   },
 ];
 
-const DEFAULT_OPEN = "college-central";
+/* The build with the strongest measured result opens first. */
+const DEFAULT_OPEN = "ctrlask";
 
 /* Rows rise 12px once, 800ms, staggered 70ms (hierarchy). */
 const rowVariants: Variants = {
@@ -178,7 +209,7 @@ interface ProjectRowProps {
 }
 
 function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }: ProjectRowProps) {
-  const { slug, title, description, tags, links, status } = project;
+  const { slug, title, description, tags, links, status, results } = project;
   const triggerId = `project-${slug}-trigger`;
   const panelId = `project-${slug}-panel`;
   const shot = shots[slug];
@@ -299,9 +330,38 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
                   initial="hidden"
                   animate={ready ? "show" : "hidden"}
                   transition={reduced ? { duration: 0.2, delay: 0 } : undefined}
-                  className={cn("col-span-12 flex flex-col items-start", shot ? "lg:col-span-6" : "lg:col-span-9")}
+                  className={cn("col-span-12 flex flex-col items-start", plate ? "lg:col-span-6" : "lg:col-span-9")}
                 >
                   <p className="font-sans text-[17px] leading-[1.6] text-ivory-200 max-w-[52ch]">{description}</p>
+
+                  {/* The measured result, ruled like the Achievements ledger:
+                      the figures carry it, so the description no longer
+                      repeats them. Each figure turns gold under the hand. */}
+                  {results ? (
+                    <div className="mt-8 w-full max-w-[52ch]">
+                      <p className="caption text-aurum-300">Benchmark</p>
+                      <dl className="mt-4 grid grid-cols-3 border-t border-hairline">
+                        {results.map((result, i) => (
+                          <div
+                            key={result.unit}
+                            className={cn(
+                              "group/figure flex flex-col-reverse gap-2.5 pt-4",
+                              i > 0 && "border-l border-hairline pl-4 sm:pl-5"
+                            )}
+                          >
+                            <dt className="caption text-ivory-300">{result.unit}</dt>
+                            <dd>
+                              <LedgerNumber
+                                value={result.figure}
+                                delayMs={i * 120}
+                                className="font-display text-[1.75rem] leading-none text-ivory-100 transition-colors duration-300 ease-heavy group-hover/figure:text-aurum-200 sm:text-[2.25rem]"
+                              />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : null}
 
                   {/* Small caps and a wide gutter carry the separation here.
                       A hairline between items does not survive the wrap: the
@@ -365,13 +425,15 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
  * layer's opacity, so the filter is painted once and never animated. For a
  * live product the whole plate is the way in.
  *
- * The glass, drift and double bezel are the portrait's (PlateGlass); the
- * hover lift scales inside that drift.
+ * The glass is the portrait's (PlateGlass), set flush: at rest the interface
+ * is seen whole, so it does not drift and only the outer bezel frames it.
+ * Under the hand it expands a little toward the viewer, inside the frame.
  */
 function ScreenshotPlate({ src, title, href }: { src: string; title: string; href?: string }) {
   const sheen = useSheen();
   const frame = (
     <PlateGlass
+      flush
       overlay={
         href ? (
           <span

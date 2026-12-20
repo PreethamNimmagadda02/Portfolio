@@ -37,7 +37,7 @@ const Experience = dynamic(() => import("@/components/Experience"), {
   loading: () => <SectionSkeleton className="min-h-[3457px] w-full lg:min-h-[2632px]" />,
 });
 const Projects = dynamic(() => import("@/components/Projects"), {
-  loading: () => <SectionSkeleton className="min-h-[1794px] w-full lg:min-h-[1640px]" />,
+  loading: () => <SectionSkeleton className="min-h-[1802px] w-full lg:min-h-[1768px]" />,
 });
 const Skills = dynamic(() => import("@/components/Skills"), {
   loading: () => <SectionSkeleton className="min-h-[1404px] w-full lg:min-h-[1001px]" />,
@@ -100,7 +100,7 @@ export default function Home() {
 
         <Experience />
 
-        <div className="cv-auto [--cv-h:1794px] lg:[--cv-h:1640px]">
+        <div className="cv-auto [--cv-h:1802px] lg:[--cv-h:1768px]">
           <Projects />
         </div>
 

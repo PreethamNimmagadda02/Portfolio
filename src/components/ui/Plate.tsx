@@ -62,23 +62,37 @@ const SCRIM = "linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(-
  *
  * On a desktop the plate is a window: as the page passes, the print drifts
  * the other way behind the bezels, so it reads as set back from the glass.
+ *
+ * `flush` is for a product screenshot, which has to be seen whole: the print
+ * sits exactly in the frame with no oversize and no drift, and the inner
+ * bezel is left off so no rule crosses the interface. The print must already
+ * be the frame's shape (16:10 for the project plates).
  */
-export function PlateGlass({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
+export function PlateGlass({
+  children,
+  overlay,
+  flush = false,
+}: {
+  children: ReactNode;
+  overlay?: ReactNode;
+  flush?: boolean;
+}) {
   const bezelRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({ target: bezelRef, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [`-${DRIFT}`, DRIFT]);
+  const drift = !flush && !reduced && !isMobile;
 
   return (
     <>
-      <motion.div className="absolute inset-0" style={!reduced && !isMobile ? { y, scale: OVERSIZE } : undefined}>
+      <motion.div className="absolute inset-0" style={drift ? { y, scale: OVERSIZE } : undefined}>
         {children}
       </motion.div>
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: SCRIM }} />
       {overlay}
       <span ref={bezelRef} aria-hidden className="pointer-events-none absolute inset-0 border border-hairline" />
-      <span aria-hidden className="pointer-events-none absolute inset-3 border border-hairline" />
+      {flush ? null : <span aria-hidden className="pointer-events-none absolute inset-3 border border-hairline" />}
     </>
   );
 }

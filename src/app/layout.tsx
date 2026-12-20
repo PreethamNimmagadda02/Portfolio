@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://preethamnimmagadda.github.io"),
   title: "Preetham Nimmagadda | AI architect, autonomous systems",
   description:
-    "Preetham Nimmagadda architects AI that acts: a self-healing data security copilot at Matters.AI, multimodal VideoRAG at Introspect Labs, autonomous agents at METAVERTEX. CodeChef top 0.8%, HackerRank top 0.07%.",
+    "Preetham Nimmagadda architects AI that acts: Lead AI Platform Engineer at SEVA COMPASS, building guardrailed AI for elder care, after a self-healing data security copilot at Matters.AI and multimodal VideoRAG at Introspect Labs. HackerRank top 0.07%.",
   manifest: "/manifest.json",
   keywords: [
     "Preetham Nimmagadda",
@@ -102,10 +102,10 @@ const jsonLd = {
   image: "https://preethamnimmagadda.github.io/ai-headshot.jpeg",
   jobTitle: "AI Architect",
   description:
-    "AI architect designing autonomous systems that perceive, decide and act, shipped at Matters.AI, Introspect Labs and METAVERTEX.",
+    "AI architect designing autonomous systems that perceive, decide and act, shipped at SEVA COMPASS, Matters.AI, Introspect Labs and METAVERTEX.",
   worksFor: {
     "@type": "Organization",
-    name: "IIT (ISM) Dhanbad",
+    name: "SEVA COMPASS",
   },
   alumniOf: {
     "@type": "CollegeOrUniversity",

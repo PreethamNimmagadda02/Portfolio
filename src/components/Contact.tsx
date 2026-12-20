@@ -654,7 +654,7 @@ export default function Contact() {
               chapter="contact"
               eyebrow="CURRENTLY TAKING ON NEW WORK"
               title="Let's build what comes next."
-              subtext="AI architecture, autonomous systems and data security, whether that is an internship, a full-time role or a build. Tell me what needs making and I will say plainly whether I am the right person."
+              subtext="AI architecture, autonomous systems and data security, whether that is a full-time role or a build. Tell me what needs making and I will say plainly whether I am the right person."
             />
 
             {/* The ways to reach me, keyed like a colophon, and the hour it is
