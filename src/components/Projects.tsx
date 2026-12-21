@@ -129,7 +129,7 @@ const projects: ProjectData[] = [
     slug: "ai-trading-system",
     title: "AI Trading System",
     description:
-      "A swarm of AI agents that reads market signals and executes trading strategies autonomously, in real time.",
+      "Four AI agents that read live market news on a stock, then draft trading strategies, plan how to execute them and assess the risk, ending in one report.",
     tags: ["Python", "CrewAI", "Claude API", "Financial Tech"],
     links: {
       demo: "https://github.com/PreethamNimmagadda02/Automated-Financial-Trading-Strategy-System",
