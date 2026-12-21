@@ -1,6 +1,8 @@
 /**
- * The CareerOps case study. Figures are counted from the public repository:
- * the 685 boards and their split by source (scripts/portals.json), the scan
+ * The CareerOps case study. The board count, 1000+, is the owner's own
+ * figure: the repository's scripts/portals.json listed 685 on 2026-12-21, so
+ * the page gives no split by job-board API. The other figures are counted
+ * from the public repository: the scan
  * schedule and the 57 resources (deploy/terraform), the score weights
  * (src/lib/prompt.ts), the unit suite (tests/), and the reliability settings
  * in the worker, queue, LLM client and pipeline route. The two monthly costs
@@ -49,7 +51,7 @@ const SCAN_LANES: Lane[] = [
   {
     name: "Job-board APIs",
     sub: "1000 boards",
-    note: "Greenhouse, Ashby and Lever publish their postings as JSON, so 269, 326 and 34 boards are read straight from those APIs, twelve at a time.",
+    note: "Greenhouse, Ashby and Lever publish their postings as JSON, so their boards are read straight from those APIs, twelve at a time.",
   },
   {
     name: "Browser",
@@ -156,7 +158,7 @@ function PipelineFigure() {
         station={{
           name: "Shared scan",
           tool: "Every 6 hours",
-          note: "One scheduled task reads all 685 boards for every user at once, and caches up to 300 job descriptions per run.",
+          note: "One scheduled task reads all 1000+ boards for every user at once, and caches up to 300 job descriptions per run.",
         }}
       />
       <ForkRow lanes={SCAN_LANES} />

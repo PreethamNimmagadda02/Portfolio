@@ -49,7 +49,7 @@ export const CASE_STUDIES = [
     name: "CareerOps",
     headline: "CareerOps: read every job board once, grade each role against the CV",
     description:
-      "How CareerOps scans 685 company job boards every six hours into one shared pool, filters it for each user, grades every shortlisted role against the CV, and runs on AWS for an estimated $45 a month.",
+      "How CareerOps scans 1000+ company job boards every six hours into one shared pool, filters it for each user, grades every shortlisted role against the CV, and runs on AWS for an estimated $45 a month.",
     priority: 0.7,
     section: "projects",
   },
