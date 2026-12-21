@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * The CtrlAsk case study: how the system is built, how its 97.3% was
  * measured, and what that figure leaves out.
@@ -11,16 +9,29 @@
  */
 
 import type { CSSProperties, ReactNode } from "react";
-import Image from "next/image";
-import { GithubLogo } from "@phosphor-icons/react";
+import { GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { InViewClass } from "@/components/Reveal";
-import { LedgerNumber, SectionHeading, TextButton } from "@/components/ui";
-import { PlateGlass } from "@/components/ui/Plate";
-import { cn } from "@/lib/utils";
+import { cn, pad2 } from "@/lib/utils";
+import {
+  BODY,
+  CaseClose,
+  CaseCover,
+  CaseLink,
+  Caption,
+  Chapter,
+  DecisionList,
+  FigureGrid,
+  ForkRow,
+  type Lane,
+  NoteList,
+  ScreenPlate,
+  Spine,
+  type Station,
+  StationRow,
+  StepList,
+} from "./parts";
 
 const REPO = "https://github.com/PreethamNimmagadda02/Docling-PageIndex-RAG";
-
-const BODY = "font-sans text-[17px] leading-[1.7] text-ivory-200 max-w-[62ch]";
 
 /* ------------------------------------------------------------------------
    The record
@@ -32,12 +43,6 @@ const HEADLINE_FIGURES = [
   { figure: "122", unit: "Documents" },
   { figure: "$0.0044", unit: "Per answer" },
 ];
-
-interface Station {
-  name: string;
-  tool: string;
-  note: string;
-}
 
 const STATIONS_BEFORE: Station[] = [
   {
@@ -57,15 +62,15 @@ const STATIONS_BEFORE: Station[] = [
   },
 ];
 
-const LANES = [
+const LANES: Lane[] = [
   {
     name: "Fast path",
-    system: "System A runs only this",
+    sub: "System A runs only this",
     note: "Postgres full text and pgvector, fused by rank to the top 60, reranked to 12 by bge-reranker, then an evidence gate.",
   },
   {
     name: "Deep path",
-    system: "System B runs only this",
+    sub: "System B runs only this",
     note: "The top three documents, one agent each, in parallel. Each agent reads a PageIndex tree through two read-only tools: the structure, and a page.",
   },
 ];
@@ -163,113 +168,16 @@ const DECISIONS = [
    Pieces
    ------------------------------------------------------------------------ */
 
-function Chapter({
-  id,
-  numeral,
-  eyebrow,
-  title,
-  subtext,
-  children,
-}: {
-  id: string;
-  numeral: string;
-  eyebrow: string;
-  title: string;
-  subtext?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="border-t border-hairline py-24 lg:py-32">
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-        <div className="max-w-[52rem]">
-          <SectionHeading id={id} numeral={numeral} eyebrow={eyebrow} title={title} subtext={subtext} />
-        </div>
-        {children ? <div className="mt-14 lg:mt-16">{children}</div> : null}
-      </div>
-    </section>
-  );
-}
-
-function Caption({ children }: { children: ReactNode }) {
-  return <figcaption className="caption mt-5 leading-[1.6] text-ivory-300 normal-case tracking-[0.04em]">{children}</figcaption>;
-}
-
-/** The app's first screen, graded like the project plates and full colour under the hand. */
-function AppPlate() {
-  return (
-    <figure>
-      <div className="group relative block aspect-[16/10] overflow-hidden">
-        <PlateGlass flush>
-          <div className="absolute inset-0 transition-transform duration-1400 ease-settle group-hover:scale-[1.02]">
-            <Image
-              src="/projects/ctrlask.webp"
-              alt="CtrlAsk's first screen: a chat list, four suggested questions about documents in the library, and the question box with Routed, Vector and Tree search."
-              width={1600}
-              height={1000}
-              priority
-              className="plate-mono block h-full w-full object-cover"
-            />
-            <div aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-900 ease-heavy group-hover:opacity-100">
-              <Image src="/projects/ctrlask.webp" alt="" width={1600} height={1000} className="block h-full w-full object-cover" />
-            </div>
-          </div>
-        </PlateGlass>
-      </div>
-      <Caption>Fig. 1 · The first screen. Every question can run Routed, Vector or Tree, the three systems measured below.</Caption>
-    </figure>
-  );
-}
-
-function StationRow({ numeral, station, last = false }: { numeral: string; station: Station; last?: boolean }) {
-  return (
-    <li className={cn("relative grid grid-cols-[2.25rem_1fr] gap-x-5 sm:gap-x-7", !last && "pb-10")}>
-      {/* The last ring ends the spine: cover the run below it. */}
-      {last ? <span aria-hidden className="absolute bottom-0 left-0 top-9 w-9 bg-obsidian-0" /> : null}
-      <span
-        aria-hidden
-        className="relative z-1 flex size-9 items-center justify-center rounded-full border border-hairline-gold bg-obsidian-0 ledger text-[11px] text-aurum-300"
-      >
-        {numeral}
-      </span>
-      <div className="pt-1">
-        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span className="font-display text-[1.375rem] leading-tight text-ivory-100">{station.name}</span>
-          <span className="caption text-aurum-300">{station.tool}</span>
-        </p>
-        <p className="mt-2 max-w-[58ch] font-sans text-[15px] leading-[1.65] text-ivory-200">{station.note}</p>
-      </div>
-    </li>
-  );
-}
-
 /** How a question runs, drawn as a spine with one fork. */
 function PipelineFigure() {
   return (
-    <figure>
-      <ol className="relative max-w-[60rem]">
-        {/* The spine runs through the centre of every numeral ring. */}
-        <span aria-hidden className="absolute bottom-0 left-[1.125rem] top-5 w-px -translate-x-1/2 bg-hairline-gold" />
-        {STATIONS_BEFORE.map((station, i) => (
-          <StationRow key={station.name} numeral={`0${i + 1}`} station={station} />
-        ))}
-        <li className="relative grid grid-cols-[2.25rem_1fr] gap-x-5 pb-10 sm:gap-x-7">
-          <span aria-hidden className="relative z-1 mt-5 flex size-9 items-center justify-center">
-            <span className="size-2 rotate-45 border border-aurum-300 bg-obsidian-0" />
-          </span>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {LANES.map((lane) => (
-              <div key={lane.name} className="border border-hairline bg-obsidian-1/60 p-5 sm:p-6">
-                <p className="font-display text-[1.25rem] leading-tight text-ivory-100">{lane.name}</p>
-                <p className="caption mt-2 text-aurum-300">{lane.system}</p>
-                <p className="mt-4 font-sans text-[15px] leading-[1.65] text-ivory-200">{lane.note}</p>
-              </div>
-            ))}
-          </div>
-        </li>
-        <StationRow numeral="04" station={STATION_AFTER} last />
-      </ol>
-      <Caption>Fig. 2 · How a question runs. System C is the whole drawing: the router chooses the lane.</Caption>
-    </figure>
+    <Spine caption="Fig. 2 · How a question runs. System C is the whole drawing: the router chooses the lane.">
+      {STATIONS_BEFORE.map((station, i) => (
+        <StationRow key={station.name} numeral={pad2(i + 1)} station={station} />
+      ))}
+      <ForkRow lanes={LANES} />
+      <StationRow numeral={pad2(STATIONS_BEFORE.length + 1)} station={STATION_AFTER} last />
+    </Spine>
   );
 }
 
@@ -432,77 +340,26 @@ function MissesFigure() {
 export function CtrlAskCaseStudy() {
   return (
     <article>
-      {/* Cover */}
-      <header className="pb-20 pt-36 lg:pb-28 lg:pt-44">
-        <InViewClass amount={0.2} className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <span className="line-mask mb-5">
-            <span className="line-rise">
-              <span className="eyebrow">
-                <span className="ledger text-aurum-300">Case study</span>
-                <span aria-hidden className="h-px w-6 bg-hairline-gold" />
-                CtrlAsk
-              </span>
-            </span>
-          </span>
-
-          <h1 className="font-display text-[2.5rem] font-normal leading-[1.05] tracking-[-0.01em] text-ivory-100 sm:text-[3.25rem] lg:text-[4.5rem]">
-            <span className="line-mask">
-              <span className="line-rise" style={{ "--rise-delay": "120ms" } as CSSProperties}>
-                Answers from long PDFs,
-              </span>
-            </span>
-            <span className="line-mask -mt-2">
-              <span className="line-rise italic text-aurum-200" style={{ "--rise-delay": "240ms" } as CSSProperties}>
-                with the page to prove it.
-              </span>
-            </span>
-          </h1>
-
-          <p className={cn(BODY, "ink-in mt-8 text-[1.1875rem]")} style={{ "--ink-delay": "700ms" } as CSSProperties}>
-            CtrlAsk answers questions over 122 documents and 14,710 pages, and every answer cites the page and block it
-            came from. This is how it was built, how its 97.3% was measured, and what that number leaves out.
-          </p>
-
-          <dl className="ink-in mt-14 grid max-w-[60rem] grid-cols-2 border-t border-hairline sm:grid-cols-4" style={{ "--ink-delay": "900ms" } as CSSProperties}>
-            {HEADLINE_FIGURES.map((f, i) => (
-              <div
-                key={f.unit}
-                className={cn(
-                  "flex flex-col-reverse gap-2.5 pt-5 pb-5 sm:pb-0",
-                  i % 2 === 1 && "border-l border-hairline pl-5",
-                  i >= 2 && "sm:border-l sm:border-hairline sm:pl-5",
-                  i >= 2 && "border-t border-hairline sm:border-t-0"
-                )}
-              >
-                <dt className="caption text-ivory-300">{f.unit}</dt>
-                <dd>
-                  <LedgerNumber
-                    value={f.figure}
-                    delayMs={900 + i * 120}
-                    className="font-display text-[1.875rem] leading-none text-ivory-100 sm:text-[2.5rem]"
-                  />
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="ink-in mt-10 flex flex-wrap items-center gap-x-8 gap-y-3" style={{ "--ink-delay": "1100ms" } as CSSProperties}>
-            <p className="caption text-ivory-300">2026 · Python · FastAPI · Docling · pgvector · Claude API</p>
-            <TextButton
-              variant="secondary"
-              href={REPO}
-              className="rule-hover text-aurum-300 hover:text-aurum-200"
-              icon={<GithubLogo size={14} weight="light" />}
-            >
-              View source
-            </TextButton>
-          </div>
-        </InViewClass>
-
-        <div className="mx-auto mt-16 max-w-[1280px] px-6 lg:mt-20 lg:px-10">
-          <AppPlate />
-        </div>
-      </header>
+      <CaseCover
+        name="CtrlAsk"
+        lines={["Answers from long PDFs,", "with the page to prove it."]}
+        deck="CtrlAsk answers questions over 122 documents and 14,710 pages, and every answer cites the page and block it came from. This is how it was built, how its 97.3% was measured, and what that number leaves out."
+        figures={HEADLINE_FIGURES}
+        stack="2026 · Python · FastAPI · Docling · pgvector · Claude API"
+        actions={
+          <CaseLink href={REPO} icon={<GithubLogo size={14} weight="light" />}>
+            View source
+          </CaseLink>
+        }
+        plate={
+          <ScreenPlate
+            src="/projects/ctrlask.webp"
+            alt="CtrlAsk's first screen: a chat list, four suggested questions about documents in the library, and the question box with Routed, Vector and Tree search."
+            caption="Fig. 1 · The first screen. Every question can run Routed, Vector or Tree, the three systems measured below."
+            priority
+          />
+        }
+      />
 
       <Chapter
         id="cs-problem"
@@ -548,16 +405,7 @@ export function CtrlAskCaseStudy() {
         title="Five questions for every document."
         subtext="A benchmark is only as fair as its questions, so each one had to pass checks in code before it counted."
       >
-        <ol className="grid max-w-[60rem] gap-x-10 gap-y-8 border-t border-hairline pt-8 md:grid-cols-2">
-          {TEST_STEPS.map((step, i) => (
-            <li key={i} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
-              <span aria-hidden className="ledger pt-[3px] font-mono text-[12px] text-aurum-300">
-                0{i + 1}
-              </span>
-              <p className="font-sans text-[16px] leading-[1.65] text-ivory-200">{step}</p>
-            </li>
-          ))}
-        </ol>
+        <StepList steps={TEST_STEPS} />
       </Chapter>
 
       <Chapter
@@ -575,14 +423,7 @@ export function CtrlAskCaseStudy() {
       </Chapter>
 
       <Chapter id="cs-limits" numeral="06" eyebrow="Limits" title="What 97.3% does not prove.">
-        <ul className="max-w-[60rem] border-t border-hairline">
-          {LIMITS.map((limit) => (
-            <li key={limit} className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-hairline py-5">
-              <span aria-hidden className="mt-[0.7em] h-px w-4 bg-hairline-gold" />
-              <p className="font-sans text-[16px] leading-[1.65] text-ivory-200">{limit}</p>
-            </li>
-          ))}
-        </ul>
+        <NoteList notes={LIMITS} />
       </Chapter>
 
       <Chapter
@@ -592,60 +433,17 @@ export function CtrlAskCaseStudy() {
         title="Tested where it was not tuned."
         subtext="So the system was also run on data it had never seen, on documents that are not filings, and against attempts to hijack it."
       >
-        <dl className="grid max-w-[60rem] border-t border-hairline sm:grid-cols-2">
-          {OTHER_TESTS.map((t, i) => (
-            <div
-              key={t.figure}
-              className={cn(
-                "group/figure flex flex-col-reverse justify-end gap-4 border-b border-hairline py-8",
-                i % 2 === 1 && "sm:border-l sm:pl-8",
-                i % 2 === 0 && "sm:pr-8"
-              )}
-            >
-              <dt className="font-sans text-[15px] leading-[1.65] text-ivory-200">{t.text}</dt>
-              <dd>
-                <LedgerNumber
-                  value={t.figure}
-                  className="font-display text-[2.25rem] leading-none text-ivory-100 transition-colors duration-300 ease-heavy group-hover/figure:text-aurum-200"
-                />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <FigureGrid items={OTHER_TESTS} />
       </Chapter>
 
       <Chapter id="cs-decisions" numeral="08" eyebrow="What I would keep" title="Four decisions that paid off.">
-        <ol className="grid max-w-[60rem] gap-x-12 gap-y-12 md:grid-cols-2">
-          {DECISIONS.map((d, i) => (
-            <li key={d.title} className="border-t border-hairline-gold pt-6">
-              <p className="flex items-baseline gap-4">
-                <span aria-hidden className="ledger font-mono text-[12px] text-aurum-300">
-                  0{i + 1}
-                </span>
-                <span className="font-display text-[1.5rem] leading-tight text-ivory-100">{d.title}</span>
-              </p>
-              <p className="mt-4 font-sans text-[16px] leading-[1.65] text-ivory-200">{d.text}</p>
-            </li>
-          ))}
-        </ol>
+        <DecisionList items={DECISIONS} />
       </Chapter>
 
-      {/* Close */}
-      <section aria-labelledby="cs-close" className="border-t border-hairline py-24 lg:py-32">
-        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <h2 id="cs-close" className="max-w-[24ch] font-display text-[2rem] font-normal leading-[1.15] text-ivory-100 lg:text-[2.75rem]">
-            The code, the questions and the graded answers are public.
-          </h2>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <TextButton variant="primary" href={REPO} icon={<GithubLogo size={16} weight="light" />}>
-              Read the source
-            </TextButton>
-            <TextButton variant="secondary" href="/#projects" className="rule-hover text-aurum-300 hover:text-aurum-200">
-              Back to all work
-            </TextButton>
-          </div>
-        </div>
-      </section>
+      <CaseClose
+        title="The code, the questions and the graded answers are public."
+        action={{ href: REPO, label: "Read the source", icon: <GithubLogo size={16} weight="light" /> }}
+      />
     </article>
   );
 }

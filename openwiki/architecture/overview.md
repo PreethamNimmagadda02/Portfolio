@@ -194,29 +194,13 @@ npm run build
 
 **Configuration:** `firebase.json`
 
-```json
-{
-  "hosting": {
-    "public": "out",
-    "headers": [
-      {
-        "source": "**/*.@(js|css)",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]
-      },
-      {
-        "source": "**/*.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]
-      }
-    ],
-    "rewrites": [{"source": "**", "destination": "/index.html"}]
-  }
-}
-```
+See `firebase.json` for the exact rules. In short:
 
-**Key Points:**
-- All JS/CSS/images/fonts cached for **1 year** (immutable hash in filename)
-- HTML cached for **7 days** (allows updates every week)
-- SPA rewrite: all routes → `/index.html` (client-side routing via React)
+- **Hashed assets** (JS, CSS, images, fonts) are cached for a year as `immutable`.
+- **Pages** (extension-less paths and `.html`) are served `no-cache`, so every load revalidates and a reload after a deploy gets the new chunk names.
+- **`cleanUrls`** serves `/work/ctrlask` from `work/ctrlask.html`; `trailingSlash: false` redirects `/work/ctrlask/` to it.
+- **`/work`** has no page of its own and 301-redirects to `/#projects`.
+- **Rewrite:** extension-less paths go to `/index.html`, except anything under `/work/`. A case study that does not exist, or any path with an extension (a missing chunk or image), gets the exported `404.html` with a real 404 status, never the home page cached under the wrong name.
 
 ### CI/CD (GitHub Actions)
 

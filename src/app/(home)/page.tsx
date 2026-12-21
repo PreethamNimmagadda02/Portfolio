@@ -21,7 +21,7 @@ const SectionSkeleton = ({ className }: { className: string }) => <div className
 
    Each tier holds the tallest measurement inside its own range, not the
    measurement at one representative width. Several sections are taller at
-   1024 than at 1280 (About by 61px, Experience by 72px) because the columns
+   1024 than at 1280 (About by 61px, Experience by 98px) because the columns
    are tighter there, so a single 1280 reading left them short at exactly the
    width where lg: begins. Ranges sampled at 320, 390, 1024 and 1280.
 
@@ -34,7 +34,7 @@ const About = dynamic(() => import("@/components/About"), {
   loading: () => <SectionSkeleton className="min-h-[calc(200vh+3057px)] w-full lg:min-h-[calc(230vh+2194px)]" />,
 });
 const Experience = dynamic(() => import("@/components/Experience"), {
-  loading: () => <SectionSkeleton className="min-h-[3457px] w-full lg:min-h-[2632px]" />,
+  loading: () => <SectionSkeleton className="min-h-[4150px] w-full lg:min-h-[3101px]" />,
 });
 const Projects = dynamic(() => import("@/components/Projects"), {
   loading: () => <SectionSkeleton className="min-h-[1830px] w-full lg:min-h-[1768px]" />,

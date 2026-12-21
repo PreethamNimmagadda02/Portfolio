@@ -31,6 +31,7 @@ import { useMediaQuery } from "@/lib/viewport-store";
 import { LedgerNumber, SectionHeading, TextButton } from "@/components/ui";
 import { PlateGlass } from "@/components/ui/Plate";
 import { cn, pad2 } from "@/lib/utils";
+import { type CaseStudySlug, caseStudyPath } from "@/lib/case-studies";
 /* Public paths to the committed screenshots, keyed by project slug. The map
    may be partial: rows without a key render no image column.
 
@@ -62,7 +63,7 @@ const shots: Record<string, string> = {
 interface ProjectResult {
   /** The figure exactly as it reads: "97.3%", "14,710". */
   figure: string;
-  /** What it counts, in one word. */
+  /** What it counts, in a word or two. */
   unit: string;
 }
 
@@ -73,10 +74,12 @@ interface ProjectData {
   tags: string[];
   links: { demo: string; repo: string };
   status: "Live" | "Complete";
-  /** Measured results already on record. Only a build with a benchmark carries them. */
+  /** Measured results already on record: a benchmark, or use in production. */
   results?: ProjectResult[];
-  /** A page of its own that tells how the build was made and measured. */
-  caseStudy?: string;
+  /** The caption over the results. Defaults to "Benchmark". */
+  resultsLabel?: string;
+  /** The build's case study, by slug (src/lib/case-studies.ts): how it was made and measured. */
+  caseStudy?: CaseStudySlug;
 }
 
 const projects: ProjectData[] = [
@@ -96,28 +99,36 @@ const projects: ProjectData[] = [
       { figure: "599", unit: "Questions" },
       { figure: "14,710", unit: "Pages" },
     ],
-    caseStudy: "/work/ctrlask",
+    caseStudy: "ctrlask",
   },
   {
     slug: "college-central",
     title: "College Central",
     description:
-      "One platform for academic records, campus navigation and event coordination at IIT (ISM) Dhanbad, used daily by the student body.",
-    tags: ["React", "TypeScript", "Firebase", "REST APIs", "Tailwind CSS", "Vite", "Framer Motion"],
+      "Grades, timetables, the academic calendar and the campus map behind one college sign-in, launched independently at IIT (ISM) Dhanbad. Gemini reads grade sheets and calendars from PDFs, each college can run its own copy, and guests can try it with sample data.",
+    tags: ["React", "TypeScript", "Firebase", "Gemini", "PWA", "Tailwind CSS", "Vite"],
     links: { demo: "https://college-central-7fab2.web.app/", repo: "https://github.com/PreethamNimmagadda02/College-Central" },
     status: "Live",
+    resultsLabel: "Unofficial launch at IIT (ISM)",
+    results: [
+      { figure: "700+", unit: "Students" },
+      { figure: "17", unit: "Admin modules" },
+      { figure: "170", unit: "Unit tests" },
+    ],
+    caseStudy: "college-central",
   },
   {
     slug: "careerops",
     title: "CareerOps",
     description:
-      "A fully automated command center for the job search: discovering the right roles, scoring fit with AI, and managing the whole application pipeline end to end.",
-    tags: ["TypeScript", "Playwright", "PostgreSQL", "Next.js", "OpenAI", "AWS"],
+      "Scans 1000+ company job boards every six hours into one shared pool, filters it against each user's profile, and has an LLM grade every shortlisted role against their CV, all tracked in one dashboard on AWS.",
+    tags: ["TypeScript", "Playwright", "PostgreSQL", "Next.js", "NVIDIA Nemotron", "Terraform", "AWS"],
     links: {
       demo: "https://rnqvowgq45.execute-api.ap-southeast-2.amazonaws.com/",
       repo: "https://github.com/PreethamNimmagadda02/CareerOps",
     },
     status: "Live",
+    caseStudy: "careerops",
   },
   {
     slug: "festflow",
@@ -212,7 +223,7 @@ interface ProjectRowProps {
 }
 
 function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }: ProjectRowProps) {
-  const { slug, title, description, tags, links, status, results, caseStudy } = project;
+  const { slug, title, description, tags, links, status, results, resultsLabel = "Benchmark", caseStudy } = project;
   const triggerId = `project-${slug}-trigger`;
   const panelId = `project-${slug}-panel`;
   const shot = shots[slug];
@@ -342,7 +353,7 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
                       repeats them. Each figure turns gold under the hand. */}
                   {results ? (
                     <div className="mt-8 w-full max-w-[52ch]">
-                      <p className="caption text-aurum-300">Benchmark</p>
+                      <p className="caption text-aurum-300">{resultsLabel}</p>
                       <dl className="mt-4 grid grid-cols-3 border-t border-hairline">
                         {results.map((result, i) => (
                           <div
@@ -384,7 +395,7 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
                     {caseStudy ? (
                       <TextButton
                         variant="secondary"
-                        href={caseStudy}
+                        href={caseStudyPath(caseStudy)}
                         className="rule-hover text-aurum-300 hover:text-aurum-200"
                         icon={<ArrowRight size={14} weight="light" />}
                       >

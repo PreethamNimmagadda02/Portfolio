@@ -1,19 +1,19 @@
-"use client";
-
 /**
- * The frame for a case study page: the letterhead, the main column and a
- * short colophon. The home letterhead tracks the home page's chapters and its
- * links fly between them, so a case study gets its own: the lockup leads back
- * to the portfolio and a single link returns to the selected work.
+ * The frame for every page other than home (the case studies and the 404):
+ * the letterhead, the main column and a short colophon. The home letterhead
+ * tracks the home page's chapters and its links fly between them, so these
+ * pages get their own: the lockup leads back to the portfolio and a single
+ * link returns to the selected work.
+ *
+ * A server component: the lockup and the button bring their own client code.
  */
 
 import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/ui/BrandMark";
 import { TextButton } from "@/components/ui";
+import { homeHref } from "@/lib/site";
 
-const WORK_HREF = "/#projects";
-
-export function CaseStudyFrame({ children }: { children: ReactNode }) {
+export function PageFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
@@ -30,7 +30,7 @@ export function CaseStudyFrame({ children }: { children: ReactNode }) {
           </a>
           <TextButton
             variant="secondary"
-            href={WORK_HREF}
+            href={homeHref("projects")}
             className="text-[13px] tracking-[-0.01em] text-aurum-300 hover:text-aurum-200"
           >
             All work

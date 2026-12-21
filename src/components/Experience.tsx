@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Briefcase, Buildings, Gavel, Users, type Icon } from "@phosphor-icons/react";
+import { ArrowRight, Briefcase, Buildings, Gavel, Users, type Icon } from "@phosphor-icons/react";
 import { AnimatePresence, motion, EASE_HEAVY, EASE_SETTLE } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { SectionHeading } from "@/components/ui";
+import { SectionHeading, TextButton } from "@/components/ui";
 import { cn, pad2 } from "@/lib/utils";
+import { type CaseStudySlug, caseStudyPath } from "@/lib/case-studies";
 
 /* ------------------------------------------------------------------------
    Record
@@ -25,6 +26,8 @@ interface ExperienceEntry {
   type: ExperienceType;
   skills: string[];
   highlight: string;
+  /** The role's case study, by slug (src/lib/case-studies.ts), when it has one. */
+  caseStudy?: CaseStudySlug;
 }
 
 const entries: ExperienceEntry[] = [
@@ -39,6 +42,7 @@ const entries: ExperienceEntry[] = [
     type: "work",
     skills: ["AI Platform Architecture", "LLM Guardrails", "HIPAA-Aligned Design", "Care Coordination"],
     highlight: "Guardrailed AI for elder care",
+    caseStudy: "seva",
   },
   {
     id: 0,
@@ -279,6 +283,19 @@ function Entry({
       <p className="mt-5 max-w-[58ch] pl-9 font-sans text-[16px] leading-[1.65] text-ivory-200">
         {entry.description}
       </p>
+
+      {entry.caseStudy ? (
+        <div className="mt-5 pl-9">
+          <TextButton
+            variant="secondary"
+            href={caseStudyPath(entry.caseStudy)}
+            className="rule-hover text-aurum-300 hover:text-aurum-200"
+            icon={<ArrowRight size={14} weight="light" />}
+          >
+            Read the case study
+          </TextButton>
+        </div>
+      ) : null}
 
       <ul
         aria-label="Skills"

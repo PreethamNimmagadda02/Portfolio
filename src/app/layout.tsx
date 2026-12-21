@@ -6,9 +6,10 @@ import Cursor from "@/components/Cursor";
 import SmoothScroll from "@/components/SmoothScroll";
 import { LazyMotion, domMax, MotionConfig } from "@/lib/motion";
 import { fontVariables } from "@/lib/fonts";
+import { SITE_NAME, SITE_OG_IMAGE, SITE_URL, absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://preethamnimmagadda.github.io"),
+  metadataBase: new URL(SITE_URL),
   title: "Preetham Nimmagadda | AI architect, autonomous systems",
   description:
     "Preetham Nimmagadda architects AI that acts: Lead AI Platform Engineer at SEVA COMPASS, building guardrailed AI for elder care, after a self-healing data security copilot at Matters.AI and multimodal VideoRAG at Introspect Labs. HackerRank top 0.07%.",
@@ -33,27 +34,20 @@ export const metadata: Metadata = {
     "Machine Learning",
     "Generative AI",
   ],
-  authors: [{ name: "Preetham Nimmagadda", url: "https://preethamnimmagadda.github.io" }],
-  creator: "Preetham Nimmagadda",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://preethamnimmagadda.github.io",
+    url: "/",
     title: "Preetham Nimmagadda, AI architect",
     description:
       "Architecting intelligence that acts. The thesis, the method, the selected work and the record.",
-    siteName: "Preetham Nimmagadda",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Preetham Nimmagadda, AI architect",
-      },
-    ],
+    siteName: SITE_NAME,
+    images: [SITE_OG_IMAGE],
   },
   // No twitter block: Next fills the card (summary_large_image), title,
   // description and image from openGraph.
@@ -94,9 +88,9 @@ const scrollResetScript = `if('scrollRestoration' in history){history.scrollRest
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Preetham Nimmagadda",
-  url: "https://preethamnimmagadda.github.io",
-  image: "https://preethamnimmagadda.github.io/ai-headshot.jpeg",
+  name: SITE_NAME,
+  url: SITE_URL,
+  image: absoluteUrl("/ai-headshot.jpeg"),
   jobTitle: "AI Architect",
   description:
     "AI architect designing autonomous systems that perceive, decide and act, shipped at SEVA COMPASS, Matters.AI, Introspect Labs and METAVERTEX.",

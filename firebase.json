@@ -28,9 +28,16 @@
         ]
       }
     ],
+    "redirects": [
+      {
+        "source": "/work",
+        "destination": "/#projects",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
-        "regex": "^/[^.]*$",
+        "regex": "^/(?:[^w.][^.]*|w(?:[^o.][^.]*)?|wo(?:[^r.][^.]*)?|wor(?:[^k.][^.]*)?|work(?:[^/.][^.]*)?)?$",
         "destination": "/index.html"
       }
     ]

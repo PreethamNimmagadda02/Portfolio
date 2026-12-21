@@ -176,83 +176,13 @@ jobs:
 
 ### Hosting Rules
 
-```json
-{
-  "hosting": {
-    "public": "out",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "headers": [
-      {
-        "source": "**/*.@(js|css)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(jpg|jpeg|png|gif|webp|avif|svg|ico)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(woff|woff2|ttf|otf|eot)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=604800"
-          }
-        ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ]
-  }
-}
-```
+See `firebase.json` for the exact rules. In short:
 
-### Cache Strategy
-
-| File Type | Cache Duration | Reasoning |
-|-----------|-----------------|-----------|
-| JS/CSS | 1 year (immutable) | Content hash in filename ensures cache busts on changes |
-| Images/Fonts | 1 year (immutable) | Rarely change; hashed names ensure proper invalidation |
-| HTML | 7 days | Allows updates weekly; users get fresh content within a week |
-
-### SPA Rewrite
-
-```json
-"rewrites": [
-  {
-    "source": "**",
-    "destination": "/index.html"
-  }
-]
-```
-
-All routes (e.g., `/projects`, `/about`) → `/index.html`. React Router (or in this case, no client-side router since it's a single page) handles routing on the client.
+- **Hashed assets** (JS, CSS, images, fonts) are cached for a year as `immutable`.
+- **Pages** (extension-less paths and `.html`) are served `no-cache`, so every load revalidates and a reload after a deploy gets the new chunk names.
+- **`cleanUrls`** serves `/work/ctrlask` from `work/ctrlask.html`; `trailingSlash: false` redirects `/work/ctrlask/` to it.
+- **`/work`** has no page of its own and 301-redirects to `/#projects`.
+- **Rewrite:** extension-less paths go to `/index.html`, except anything under `/work/`. A case study that does not exist, or any path with an extension (a missing chunk or image), gets the exported `404.html` with a real 404 status, never the home page cached under the wrong name.
 
 ---
 

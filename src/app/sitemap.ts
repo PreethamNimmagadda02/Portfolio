@@ -1,26 +1,20 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { CASE_STUDIES, caseStudyPath } from "@/lib/case-studies";
+import { absoluteUrl } from "@/lib/site";
 
-export const dynamic = "force-static"
+export const dynamic = "force-static";
 
-const baseUrl = 'https://preethamnimmagadda.github.io'
-
-/** Path and crawl priority for every entry; all change monthly. */
-const PAGES: [path: string, priority: number][] = [
-  ['', 1],
-  ['/#about', 0.8],
-  ['/#projects', 0.8],
-  ['/#experience', 0.7],
-  ['/#achievements', 0.7],
-  ['/#contact', 0.6],
-  ['/work/ctrlask', 0.8],
-]
-
+/* Real pages only. The home page's chapters are fragments of one URL
+   ("/#projects"), which crawlers fold into "/", so they are not listed. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date()
-  return PAGES.map(([path, priority]) => ({
-    url: `${baseUrl}${path}`,
-    lastModified,
-    changeFrequency: 'monthly',
-    priority,
-  }))
+  const lastModified = new Date();
+  return [
+    { url: absoluteUrl("/"), lastModified, changeFrequency: "monthly", priority: 1 },
+    ...CASE_STUDIES.map((study) => ({
+      url: absoluteUrl(caseStudyPath(study.slug)),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: study.priority,
+    })),
+  ];
 }

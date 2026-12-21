@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { CaseStudyFrame } from "@/components/case-study/CaseStudyFrame";
+import { PageFrame } from "@/components/PageFrame";
 
 export default function WorkLayout({ children }: { children: ReactNode }) {
-  return <CaseStudyFrame>{children}</CaseStudyFrame>;
+  return <PageFrame>{children}</PageFrame>;
 }
