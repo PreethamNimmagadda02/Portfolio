@@ -12,6 +12,7 @@ const PAGES: [path: string, priority: number][] = [
   ['/#experience', 0.7],
   ['/#achievements', 0.7],
   ['/#contact', 0.6],
+  ['/work/ctrlask', 0.8],
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

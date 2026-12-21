@@ -22,7 +22,7 @@
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { ArrowUpRight, GithubLogo, Plus, X } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, GithubLogo, Plus, X } from "@phosphor-icons/react";
 import { motion, AnimatePresence, useInView, EASE_HEAVY, EASE_SETTLE, type Variants } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSheen } from "@/hooks/use-sheen";
@@ -75,6 +75,8 @@ interface ProjectData {
   status: "Live" | "Complete";
   /** Measured results already on record. Only a build with a benchmark carries them. */
   results?: ProjectResult[];
+  /** A page of its own that tells how the build was made and measured. */
+  caseStudy?: string;
 }
 
 const projects: ProjectData[] = [
@@ -94,6 +96,7 @@ const projects: ProjectData[] = [
       { figure: "599", unit: "Questions" },
       { figure: "14,710", unit: "Pages" },
     ],
+    caseStudy: "/work/ctrlask",
   },
   {
     slug: "college-central",
@@ -209,7 +212,7 @@ interface ProjectRowProps {
 }
 
 function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }: ProjectRowProps) {
-  const { slug, title, description, tags, links, status, results } = project;
+  const { slug, title, description, tags, links, status, results, caseStudy } = project;
   const triggerId = `project-${slug}-trigger`;
   const panelId = `project-${slug}-panel`;
   const shot = shots[slug];
@@ -378,6 +381,16 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
                   </ul>
 
                   <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+                    {caseStudy ? (
+                      <TextButton
+                        variant="secondary"
+                        href={caseStudy}
+                        className="rule-hover text-aurum-300 hover:text-aurum-200"
+                        icon={<ArrowRight size={14} weight="light" />}
+                      >
+                        Read the case study
+                      </TextButton>
+                    ) : null}
                     {isLive ? (
                       <TextButton
                         variant="secondary"

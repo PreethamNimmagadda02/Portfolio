@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import PageLoader from "@/components/PageLoader";
 import ScrollProgress from "@/components/ScrollProgress";
 import KonamiEasterEgg from "@/components/KonamiEasterEgg";
 import Cursor from "@/components/Cursor";
@@ -159,17 +156,12 @@ export default function RootLayout({
         </a>
         <LazyMotion features={domMax} strict>
           <MotionConfig reducedMotion="user">
-            <PageLoader />
             <ScrollProgress />
             <KonamiEasterEgg />
             <Cursor />
-            <SmoothScroll>
-              <Navbar />
-              <main id="main-content" className="relative min-h-[100dvh] bg-obsidian-0 overflow-x-clip">
-                {children}
-              </main>
-              <Footer />
-            </SmoothScroll>
+            {/* Each route group brings its own letterhead, main and footer:
+                the home page's are built around its in-page chapters. */}
+            <SmoothScroll>{children}</SmoothScroll>
           </MotionConfig>
         </LazyMotion>
       </body>

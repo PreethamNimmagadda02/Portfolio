@@ -60,9 +60,14 @@ No test framework is configured.
 
 ### Layout Structure
 
-`src/app/layout.tsx` wraps everything with: LazyMotion + MotionConfig, PageLoader, ScrollProgress, KonamiEasterEgg, Cursor, SmoothScroll, Navbar (letterhead + Index overlay) + main content + Footer (colophon + signature)
+`src/app/layout.tsx` wraps every route with: LazyMotion + MotionConfig, ScrollProgress, KonamiEasterEgg, Cursor, SmoothScroll. Each route group brings its own frame inside that:
 
-`src/app/page.tsx` composes all sections top-to-bottom; every section after the hero is a dynamic() import with a sized skeleton, and the single CosmicScene canvas mounts once the main thread is idle.
+- `src/app/(home)/layout.tsx`: PageLoader (it waits on the WebGL scene), Navbar (letterhead + Index overlay) + main + Footer (colophon + signature). The letterhead and footer link to in-page chapters, so they belong to the home page only
+- `src/app/work/layout.tsx`: `CaseStudyFrame` (src/components/case-study), a letterhead whose lockup leads home and whose one link returns to `/#projects`, plus main and a short colophon. Links from a case study to the home page are plain `<a>` full loads, because the loader, scene and scroll engine expect to start fresh
+
+`src/app/(home)/page.tsx` composes all sections top-to-bottom; every section after the hero is a dynamic() import with a sized skeleton, and the single CosmicScene canvas mounts once the main thread is idle.
+
+Case studies live at `/work/<slug>` (`src/app/work/<slug>/page.tsx`, content in `src/components/case-study/`). A project links to one through `caseStudy` in `Projects.tsx`; add the path to `sitemap.ts` and give the page its own `alternates.canonical`, or it inherits the home page's. Every figure on a case study must already be in the project's own public record (its README).
 
 ### Custom CSS Animations
 
@@ -71,5 +76,5 @@ No test framework is configured.
 ### Deployment
 
 - Static build outputs to `out/`
-- Firebase Hosting serves from `out/`. Static assets are cached for a year as immutable. The page is served `no-cache`, so every load revalidates it and a reload after a deploy always gets the new chunk names. Only extension-less paths rewrite to `/index.html`, so a missing script or image is a real 404, never the home page cached under the asset's name
+- Firebase Hosting serves from `out/`. Static assets are cached for a year as immutable. The page is served `no-cache`, so every load revalidates it and a reload after a deploy always gets the new chunk names. Only extension-less paths rewrite to `/index.html`, so a missing script or image is a real 404, never the home page cached under the asset's name. `cleanUrls` serves `/work/ctrlask` from `work/ctrlask.html` (an exported page always wins over the rewrite), and `trailingSlash: false` redirects `/work/ctrlask/` to it
 - CI/CD: `.github/workflows/deploy.yml`: Node 22, build with secrets, deploy to Firebase on push to main
