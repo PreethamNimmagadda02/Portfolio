@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CASE_STUDY_BODIES } from "@/components/case-study";
+import { PageFrame } from "@/components/PageFrame";
 import { CASE_STUDIES, type CaseStudyEntry, caseStudyPath, findCaseStudy } from "@/lib/case-studies";
-import { SITE_NAME, SITE_OG_IMAGE, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_OG_IMAGE, SITE_URL, absoluteUrl, homeHref } from "@/lib/site";
 
 /**
  * Every case study at /work/<slug>, one prerendered page per registry entry
@@ -62,10 +63,15 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
   const study = findCaseStudy((await params).slug);
   if (!study) notFound();
   const Body = CASE_STUDY_BODIES[study.slug];
+  // The letterhead's way back leads to the section that links here.
+  const back =
+    study.section === "experience"
+      ? { href: homeHref("experience"), label: "Experience" }
+      : { href: homeHref("projects"), label: "All work" };
   return (
-    <>
+    <PageFrame back={back}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd(study) }} />
       <Body />
-    </>
+    </PageFrame>
   );
 }

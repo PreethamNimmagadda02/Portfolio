@@ -3,7 +3,8 @@
  * the letterhead, the main column and a short colophon. The home letterhead
  * tracks the home page's chapters and its links fly between them, so these
  * pages get their own: the lockup leads back to the portfolio and a single
- * link returns to the selected work.
+ * link returns to where the reader came from (the selected work, unless a
+ * case study was reached from Experience).
  *
  * A server component: the lockup and the button bring their own client code.
  */
@@ -13,7 +14,13 @@ import { BrandLockup } from "@/components/ui/BrandMark";
 import { TextButton } from "@/components/ui";
 import { homeHref } from "@/lib/site";
 
-export function PageFrame({ children }: { children: ReactNode }) {
+export function PageFrame({
+  children,
+  back = { href: homeHref("projects"), label: "All work" },
+}: {
+  children: ReactNode;
+  back?: { href: string; label: string };
+}) {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
@@ -30,10 +37,10 @@ export function PageFrame({ children }: { children: ReactNode }) {
           </a>
           <TextButton
             variant="secondary"
-            href={homeHref("projects")}
+            href={back.href}
             className="text-[13px] tracking-[-0.01em] text-aurum-300 hover:text-aurum-200"
           >
-            All work
+            {back.label}
           </TextButton>
         </div>
       </header>

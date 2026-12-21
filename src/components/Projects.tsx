@@ -19,7 +19,7 @@
  * table for a closer look.
  */
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, GithubLogo, Plus, X } from "@phosphor-icons/react";
@@ -30,7 +30,8 @@ import { useFollowPointer } from "@/hooks/use-follow-pointer";
 import { useMediaQuery } from "@/lib/viewport-store";
 import { LedgerNumber, SectionHeading, TextButton } from "@/components/ui";
 import { PlateGlass } from "@/components/ui/Plate";
-import { cn, pad2 } from "@/lib/utils";
+import { cn, jumpTo, LETTERHEAD_BAND, pad2, scrollAlongside } from "@/lib/utils";
+import { rememberReturnPoint, returnPointFor } from "@/lib/session";
 import { type CaseStudySlug, caseStudyPath } from "@/lib/case-studies";
 /* Public paths to the committed screenshots, keyed by project slug. The map
    may be partial: rows without a key render no image column.
@@ -179,6 +180,37 @@ const projects: ProjectData[] = [
 
 /* The build with the strongest measured result opens first. */
 const DEFAULT_OPEN = "ctrlask";
+
+/* The panel's travel, matching .grid-accordion in globals.css. */
+const ACCORDION_S = 0.65;
+/* Room left under a panel scrolled into view. */
+const REVEAL_MARGIN = 24;
+
+/**
+ * The document offset a row's header settles at once the other panels have
+ * closed: every panel above it that is open, or still closing, gives its
+ * height back as this row opens. Measured at the click, before anything moves.
+ */
+function settledHeaderTop(slug: string): number | null {
+  const header = document.getElementById(`project-${slug}-trigger`);
+  if (!header) return null;
+  const top = header.getBoundingClientRect().top;
+  let settled = top + window.scrollY;
+  for (const { slug: other } of projects) {
+    if (other === slug) continue;
+    const panel = document.getElementById(`project-${other}-panel`);
+    if (panel && panel.getBoundingClientRect().top < top) settled -= panel.offsetHeight;
+  }
+  return settled;
+}
+
+/* The return point never changes during a page's life; it is read once. */
+const subscribeNever = () => () => {};
+const readReturnSlug = () => {
+  const slug = returnPointFor("projects");
+  return slug && projects.some((project) => project.slug === slug) ? slug : null;
+};
+const noReturnSlug = () => null;
 
 /* Rows rise 12px once, 800ms, staggered 70ms (hierarchy). */
 const rowVariants: Variants = {
@@ -396,6 +428,7 @@ function ProjectRow({ project, index, open, ready, reduced, onToggle, onHover }:
                       <TextButton
                         variant="secondary"
                         href={caseStudyPath(caseStudy)}
+                        onClick={() => rememberReturnPoint("projects", slug)}
                         className="rule-hover text-aurum-300 hover:text-aurum-200"
                         icon={<ArrowRight size={14} weight="light" />}
                       >
@@ -582,12 +615,59 @@ export default function Projects() {
   const reduced = useReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
   const inView = useInView(listRef, { once: true, amount: 0.1 });
-  const [openSlug, setOpenSlug] = useState<string | null>(DEFAULT_OPEN);
+  /* Back from a case study, the row it was read from, whichever that was.
+     Null on the server and through hydration, so the prerendered page (the
+     default row open) hydrates as it was built, then the row switches. */
+  const returnSlug = useSyncExternalStore(subscribeNever, readReturnSlug, noReturnSlug);
+  /* Undefined until the reader opens or closes a row: until then the open
+     row is the returned one, or the default. */
+  const [chosenSlug, setChosenSlug] = useState<string | null | undefined>(undefined);
+  const openSlug = chosenSlug === undefined ? (returnSlug ?? DEFAULT_OPEN) : chosenSlug;
+  /* A restored row is already open when the page arrives: no travel, until
+     the reader's first click. */
+  const instant = chosenSlug === undefined && returnSlug !== null;
+  /* The row being opened by a click, and where its header will settle. */
+  const reveal = useRef<{ slug: string; headerTop: number } | null>(null);
   const [hoverSlug, setHoverSlug] = useState<string | null>(null);
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
   const previewEnabled = finePointer && !reduced;
 
-  const toggle = (slug: string) => setOpenSlug((current) => (current === slug ? null : slug));
+  const toggle = (slug: string) => {
+    const headerTop = openSlug === slug ? null : settledHeaderTop(slug);
+    reveal.current = headerTop === null ? null : { slug, headerTop };
+    setChosenSlug(openSlug === slug ? null : slug);
+  };
+
+  /* Keep a row opened by a click on screen. Its panel's full height is known
+     the moment it mounts (the track clips it; the content keeps its size), so
+     the scroll is planned against the settled layout and travels with the
+     accordion: down only as far as shows the whole panel, never so far that
+     the header slides under the letterhead, and back up when a panel closing
+     above has carried the header out of view. */
+  useEffect(() => {
+    const pending = reveal.current;
+    reveal.current = null;
+    if (!pending || pending.slug !== openSlug) return;
+    const header = document.getElementById(`project-${pending.slug}-trigger`);
+    const track = document.getElementById(`project-${pending.slug}-panel`)?.firstElementChild;
+    if (!header || !track) return;
+    const viewTop = window.scrollY;
+    const headerFirst = pending.headerTop - LETTERHEAD_BAND;
+    const rowBottom = pending.headerTop + header.offsetHeight + track.scrollHeight;
+    let target = viewTop;
+    if (pending.headerTop < viewTop + LETTERHEAD_BAND) target = headerFirst;
+    else if (rowBottom > viewTop + window.innerHeight - REVEAL_MARGIN)
+      target = Math.min(headerFirst, rowBottom - window.innerHeight + REVEAL_MARGIN);
+    if (Math.abs(target - viewTop) > 2) scrollAlongside(target, ACCORDION_S);
+  }, [openSlug]);
+
+  /* ...and bring that row into view at once, as though the reader never left.
+     One frame first, for the snapped layout to commit. */
+  useEffect(() => {
+    if (!returnSlug) return;
+    const raf = requestAnimationFrame(() => void jumpTo(`project-${returnSlug}-trigger`));
+    return () => cancelAnimationFrame(raf);
+  }, [returnSlug]);
   // Only rows that have a print to show send the plate out.
   const hover = (slug: string | null) => setHoverSlug(slug && shots[slug] ? slug : null);
 
@@ -606,7 +686,7 @@ export default function Projects() {
             />
           </div>
 
-          <div ref={listRef} className="col-span-12 mt-16 lg:mt-20">
+          <div ref={listRef} data-instant={instant || undefined} className="col-span-12 mt-16 lg:mt-20">
             {projects.map((project, i) => (
               <ProjectRow
                 key={project.slug}

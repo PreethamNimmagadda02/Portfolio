@@ -540,6 +540,12 @@
     overflow: hidden;
   }
 
+  /* A row restored on a return from a case study is already open when the
+     page arrives, so it skips the opening and closing travel. */
+  [data-instant] .grid-accordion {
+    transition: none;
+  }
+
   /* Heatmap cell stagger: opacity only, delay set per cell via --d. */
   .cell-in {
     animation: cell-in 250ms ease-out var(--d, 0ms) both;
@@ -593,6 +599,13 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* The intro loader has played in this tab (set in <head>, see
+   src/lib/session.ts): never paint it again. Outside the layers on purpose:
+   a layered rule loses to the panel's own display utility. */
+html[data-loader-seen] [data-page-loader] {
+  display: none;
 }
 
 /* ------------------------------------------------------------------------

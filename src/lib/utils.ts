@@ -1,7 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type Lenis from "lenis";
-import { cubicBezier, EASE_GLIDE } from "@/lib/motion";
+import { cubicBezier, EASE_GLIDE, EASE_HEAVY } from "@/lib/motion";
 
 declare global {
   interface Window {
@@ -177,6 +177,24 @@ export function smoothScrollTo(target: string | number) {
   };
 
   fly(true);
+}
+
+const heavy = cubicBezier(...EASE_HEAVY);
+
+/**
+ * Scrolls to a pixel offset over `seconds` on the heavy curve, the one the
+ * accordion travels on, so a scroll that keeps an opening panel in view moves
+ * with the panel rather than racing it. Without Lenis (reduced motion, where
+ * the accordion does not travel either) it arrives at once.
+ */
+export function scrollAlongside(top: number, seconds: number) {
+  if (typeof window === "undefined") return;
+  const lenis = window.lenis;
+  if (!lenis) {
+    window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    return;
+  }
+  lenis.scrollTo(Math.max(0, top), { duration: seconds, easing: heavy });
 }
 
 let jumpGeneration = 0;

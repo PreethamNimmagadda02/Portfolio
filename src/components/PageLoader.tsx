@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, EASE_HEAVY, EASE_SETTLE } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { isSceneWarmed } from "@/lib/utils";
+import { loaderAlreadySeen, markLoaderSeen } from "@/lib/session";
 
 /* ---------------------------------------------------------------------------
    Timing, in milliseconds unless noted.
@@ -42,10 +43,13 @@ const FILL_SETTLE_FALLBACK = 600;
 type Phase = "loading" | "stretch";
 
 /* Flag plus event: components mounted after the event fired can still detect
-   completion via the flag (see useLoaderDone in Hero). */
+   completion via the flag (see useLoaderDone in Hero). The session flag means
+   the next full load in this tab (a return from a case study) skips the
+   loader. */
 function announceLoaderDone() {
   window.__loaderDone = true;
   window.dispatchEvent(new Event("loader-done"));
+  markLoaderSeen();
 }
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -63,6 +67,10 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
  *                line fades (300ms)
  *   t = 1400ms   panel unmounts
  * Reduced motion: no stretch; loader-done fires as the 200ms fade begins.
+ *
+ * It plays once per tab. On a later full load (coming back from a case
+ * study) the head script has already hidden the panel through CSS, and the
+ * loader hands over at once.
  */
 export default function PageLoader() {
   const reduced = useReducedMotion();
@@ -73,6 +81,14 @@ export default function PageLoader() {
   /* The clock survives effect re-runs (a reduced-motion preference change
      mid-load) so MIN_SHOWN is measured from the real mount. */
   const startRef = useRef<number | null>(null);
+
+  /* Played already in this tab: hand over at once. The panel was never
+     painted (see loaderSeenScript), so it leaves without its exit. */
+  useEffect(() => {
+    if (!loaderAlreadySeen()) return;
+    announceLoaderDone();
+    setShown(false);
+  }, []);
 
   /* Screen readers: the document is busy while the panel is up. */
   useEffect(() => {
@@ -85,7 +101,7 @@ export default function PageLoader() {
 
   /* Loading phase: track progress, hold for MIN_SHOWN, bail at MAX_WAIT. */
   useEffect(() => {
-    if (phase !== "loading") return;
+    if (phase !== "loading" || loaderAlreadySeen()) return;
 
     const start = (startRef.current ??= performance.now());
     const minShown = reduced ? MIN_SHOWN_REDUCED : MIN_SHOWN;
@@ -181,6 +197,7 @@ export default function PageLoader() {
       {shown && (
         <motion.div
           key="loader"
+          data-page-loader
           className="fixed inset-0 z-9999 flex flex-col items-center justify-center bg-obsidian-0"
           initial={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
           animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}

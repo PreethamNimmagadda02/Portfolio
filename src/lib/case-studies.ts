@@ -21,6 +21,8 @@ export interface CaseStudy {
   description: string;
   /** Crawl priority in the sitemap. */
   priority: number;
+  /** The home section that links here, where the letterhead's way back leads. */
+  section: "projects" | "experience";
 }
 
 export const CASE_STUDIES = [
@@ -31,6 +33,7 @@ export const CASE_STUDIES = [
     description:
       "How CtrlAsk answers questions over 14,710 pages of PDFs with page-level citations, how its 97.3% on 599 questions was measured, and what that number leaves out.",
     priority: 0.8,
+    section: "projects",
   },
   {
     slug: "college-central",
@@ -39,6 +42,7 @@ export const CASE_STUDIES = [
     description:
       "How College Central, launched independently at IIT (ISM) Dhanbad and used by more than 700 students, puts grades, timetables, the calendar and the campus map behind one college sign-in, is built to run one Firebase project per college, and lets a guest try it without touching real data.",
     priority: 0.7,
+    section: "projects",
   },
   {
     slug: "careerops",
@@ -47,6 +51,7 @@ export const CASE_STUDIES = [
     description:
       "How CareerOps scans 685 company job boards every six hours into one shared pool, filters it for each user, grades every shortlisted role against the CV, and runs on AWS for an estimated $45 a month.",
     priority: 0.7,
+    section: "projects",
   },
   {
     slug: "seva",
@@ -55,6 +60,7 @@ export const CASE_STUDIES = [
     description:
       "How SEVA, a care coordination service for families of elderly parents, writes a daily briefing where code computes every figure and the model only writes the prose.",
     priority: 0.7,
+    section: "experience",
   },
 ] as const satisfies readonly CaseStudy[];
 

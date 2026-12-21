@@ -5,7 +5,8 @@ import { ArrowRight, Briefcase, Buildings, Gavel, Users, type Icon } from "@phos
 import { AnimatePresence, motion, EASE_HEAVY, EASE_SETTLE } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { SectionHeading, TextButton } from "@/components/ui";
-import { cn, pad2 } from "@/lib/utils";
+import { cn, jumpTo, pad2 } from "@/lib/utils";
+import { rememberReturnPoint, returnPointFor } from "@/lib/session";
 import { type CaseStudySlug, caseStudyPath } from "@/lib/case-studies";
 
 /* ------------------------------------------------------------------------
@@ -232,6 +233,7 @@ function Entry({
 
   return (
     <motion.article
+      id={`role-${entry.id}`}
       data-entry={index}
       /* Its own rule, so the roles read as entries in a ledger rather than
          paragraphs separated by air. */
@@ -289,6 +291,7 @@ function Entry({
           <TextButton
             variant="secondary"
             href={caseStudyPath(entry.caseStudy)}
+            onClick={() => rememberReturnPoint("experience", String(entry.id))}
             className="rule-hover text-aurum-300 hover:text-aurum-200"
             icon={<ArrowRight size={14} weight="light" />}
           >
@@ -339,6 +342,14 @@ export default function Experience() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+
+  /* Back from a role's case study: bring that role into view at once. */
+  useEffect(() => {
+    const id = returnPointFor("experience");
+    if (!id) return;
+    const raf = requestAnimationFrame(() => void jumpTo(`role-${id}`));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // One observer for every entry. An entry is a candidate once half of it
   // is visible; the topmost candidate (entries render in array order) is the

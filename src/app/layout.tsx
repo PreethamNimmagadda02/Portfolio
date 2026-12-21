@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { LazyMotion, domMax, MotionConfig } from "@/lib/motion";
 import { fontVariables } from "@/lib/fonts";
 import { SITE_NAME, SITE_OG_IMAGE, SITE_URL, absoluteUrl } from "@/lib/site";
+import { loaderSeenScript } from "@/lib/session";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -135,6 +136,7 @@ export default function RootLayout({
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: scrollResetScript }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: loaderSeenScript }} />
         <script
           suppressHydrationWarning
           type="application/ld+json"
